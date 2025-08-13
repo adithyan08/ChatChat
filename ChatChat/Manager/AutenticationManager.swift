@@ -25,11 +25,11 @@ class AuthenticationManager: ObservableObject {
                 self?.isLoading = false
                 
                 if let user = user {
-                    print("✅ User is authenticated: \(user.displayName ?? "Unknown")")
-                    print("✅ User ID: \(user.uid)")
-                    print("✅ Email: \(user.email ?? "No email")")
+                    print("User is authenticated: \(user.displayName ?? "Unknown")")
+                    print("User ID: \(user.uid)")
+                    print("Email: \(user.email ?? "No email")")
                 } else {
-                    print("❌ No authenticated user")
+                    print(" No authenticated user")
                 }
             }
         }
@@ -50,7 +50,7 @@ class AuthenticationManager: ObservableObject {
                 if let error = error {
                     self?.errorMessage = error.localizedDescription
                     self?.isLoading = false
-                    print("❌ Google Sign-In error: \(error.localizedDescription)")
+                    print(" Google Sign-In error: \(error.localizedDescription)")
                     return
                 }
                 
@@ -58,7 +58,7 @@ class AuthenticationManager: ObservableObject {
                       let idToken = user.idToken?.tokenString else {
                     self?.errorMessage = "Failed to get user information"
                     self?.isLoading = false
-                    print("❌ Failed to get user token")
+                    print("Failed to get user token")
                     return
                 }
                 
@@ -71,9 +71,9 @@ class AuthenticationManager: ObservableObject {
                             self?.errorMessage = error.localizedDescription
                             self?.isLoading = false
                         }
-                        print("❌ Firebase auth error: \(error.localizedDescription)")
+                        print(" Firebase auth error: \(error.localizedDescription)")
                     } else {
-                        print("✅ Firebase authentication successful!")
+                        print(" Firebase authentication successful!")
                         // The auth state listener will automatically navigate to ChatRoomListView
                     }
                 }
@@ -88,12 +88,12 @@ class AuthenticationManager: ObservableObject {
         do {
             try Auth.auth().signOut()
             GIDSignIn.sharedInstance.signOut()
-            print("✅ User signed out successfully")
+            print(" User signed out successfully")
         } catch {
             DispatchQueue.main.async {
                 self.errorMessage = error.localizedDescription
                 self.isLoading = false
-                print("❌ Sign out error: \(error.localizedDescription)")
+                print(" Sign out error: \(error.localizedDescription)")
             }
         }
     }
@@ -115,7 +115,7 @@ class AuthenticationManager: ObservableObject {
         } catch {
             DispatchQueue.main.async {
                 self.errorMessage = error.localizedDescription
-                print("❌ Sign out error: \(error.localizedDescription)")
+                print(" Sign out error: \(error.localizedDescription)")
             }
         }
     }

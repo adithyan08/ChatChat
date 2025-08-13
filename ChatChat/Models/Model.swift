@@ -1,16 +1,4 @@
-//
-//  Model.swift
-//  ChatChat
-//
-//  Created by adithyan na on 12/8/25.
-//
 
-//
-//  Message.swift
-//  ChatChat
-//
-//  Created by adithyan na on 12/8/25.
-//
 
 //
 //  Message.swift
