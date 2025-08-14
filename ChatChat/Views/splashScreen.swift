@@ -5,12 +5,10 @@
 //  Created by adithyan na on 13/8/25.
 //
 
-import Foundation
 import SwiftUI
 
 struct SplashScreenView: View {
-    @State private var circleScale: CGFloat = 1
-    @State private var circleOpacity: Double = 1
+    @State private var glowIntensity: Double = 0
     @State private var showWhiteOverlay = false
     
     var onAnimationComplete: () -> Void
@@ -19,43 +17,36 @@ struct SplashScreenView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             
-           // CustomCircleView()
-                //.frame(width: 100, height: 256)
-            Text("ChatChat")
-                .font(.largeTitle)
-                .bold()
-                .foregroundColor(.blue)
-            
-            
-            CustomCircleViewNew(scale: circleScale, opacity: circleOpacity)
-                           .frame(width: 50, height: 50)
-           
-                       
+            Image("bgIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 250, height: 250)
+                // White glow shadow modulated by glowIntensity state
+                .shadow(color: Color.white.opacity(glowIntensity), radius: glowIntensity * 30, x: 0, y: 0)
+                .scaleEffect(glowIntensity * 0.5 + 1)  // slight scale-up with glow
             
             if showWhiteOverlay {
-                Color.white
+                Color.black
                     .ignoresSafeArea()
                     .transition(.opacity)
+                    .zIndex(1)
             }
         }
         .onAppear {
-            // Zoom and fade circle over ~1.2 seconds
-            withAnimation(.easeIn(duration: 3)) {
-                circleScale = 6.0    // zoom fully
-                circleOpacity = 0    // fade out
+            // Animate glowIntensity from 0 to 1 over 3 seconds
+            withAnimation(.easeInOut(duration: 3)) {
+                glowIntensity = 1
             }
             
-            // After zoom + fade, show white overlay and then signal completion
+            // Delay showing white overlay till glow nearly max
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                withAnimation(.easeIn(duration: 2)) {
+                withAnimation(.easeIn(duration: 1.5)) {
                     showWhiteOverlay = true
-                   
                 }
             }
             
-            // Signal completion after white overlay showed
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-               
+            // Complete splash after white overlay fade-in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
                 onAnimationComplete()
             }
         }

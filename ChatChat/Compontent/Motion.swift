@@ -1,136 +1,79 @@
-//
-//  Motion.swift
-//  ChatChat
-//
-//  Created by adithyan na on 13/8/25.
-//
-
 import SwiftUI
 
-struct MotionAnimation: View {
-    @State private var randomCircle: Int = Int.random(in: 0...15)
-    @State private var isAnimation: Bool = false
-    
-    //MARK: - Functions
-    func randomCoordinates() -> CGFloat {
-        return CGFloat.random(in: 0...256)
-    }
-    
-    func randomSize()-> CGFloat{
-        return CGFloat(Int.random(in: 0...80))
-    }
-    
-    
-    func randomScale()-> CGFloat{
-        return CGFloat(Double.random(in: 0.1...2.0))
-    }
-    
-    func randomSpeed() -> Double {
-        return Double.random(in: 0.05...1)
-    }
-    
-    func randomDelay() -> Double {
-        return Double.random(in: 0...2)
-    }
-    
-    var body: some View {
-        
-        ZStack {
-            ForEach(0...randomCircle, id: \.self) { item in
-                Circle()
-                    .foregroundStyle(.white)
-                    .opacity(0.25)
-                    .frame(width: randomSize())
-                    .position(
-                        x: randomCoordinates(),
-                        y: randomCoordinates()
-                    )
-                    .scaleEffect(isAnimation ?   randomScale() : 1)
-                    .onAppear(perform:{
-                        withAnimation(
-                            .interpolatingSpring(stiffness: 0.25, damping: 0.25)
-                            .repeatForever()
-                            .speed(randomSpeed())
-                            .delay(randomDelay())
-                        ){
-                           isAnimation = true
-                        }
-                    }
-                    
-                    )
-            }
-        }
-        .frame(width: 256,height: 256)
-    }
-}
+struct CredShimmerLoadingView: View {
+    @State private var shimmerPhase: CGFloat = -1
+    @State private var scale: CGFloat = 1.0
 
-#Preview {
-    ZStack {
-        Color.teal.ignoresSafeArea()
-        MotionAnimation()
-    }
-}
-
-
-import SwiftUI
-
-struct CustomCircleView: View {
-    @State var gradientAnimation: Bool = false
     var body: some View {
         ZStack {
+            Color.black.edgesIgnoringSafeArea(.all)
+
             Circle()
-                .fill(
-                    LinearGradient(colors: [
-                        .blue,
-                        .white,.indigo
+                .fill(Color(white: 0.15))
+                .frame(width: 200, height: 200)
+                .scaleEffect(scale) // pulse scale effect
+                .overlay(
+                    RoundedRectangle(cornerRadius: 15)
+                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                        .blur(radius: 2)
+                        .offset(x: 4, y: 4)
+                        .mask(
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [.black, .clear]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                        )
+                )
+                .overlay(
+                    GeometryReader { geo in
+                        let width = geo.size.width
+                        let gradient = LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.3),
+                                Color.white.opacity(0.9),
+                                Color.white.opacity(0.3)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
                         
-                    ],
-                                   
-                                   startPoint: gradientAnimation ?.topLeading : .bottomLeading, endPoint: gradientAnimation ? .bottomTrailing : .bottomTrailing)
-                    
+                        Circle()
+                            .fill(gradient)
+                            .frame(width: width / 4)
+                            .rotationEffect(.degrees(25))
+                            .offset(x: shimmerPhase * width, y: 0)
+                            .blur(radius: 25)
+                    }
+                    .mask(Circle())
+                )
+                .shadow(color: Color.white.opacity(0.15), radius: 20, x: 0, y: 0)
+                .scaleEffect(1.02) // subtle overall scale for glow
+                .animation(
+                    Animation.linear(duration: 1.8)
+                        .repeatForever(autoreverses: false),
+                    value: shimmerPhase
                 )
                 .onAppear {
-                    withAnimation(.linear(duration: 3) .repeatForever(autoreverses: true)){
-                        gradientAnimation.toggle()
-                    }
-                    
-                   
+                    shimmerPhase = 1
+                    animatePulse()
                 }
-                .frame(width: 256, height: 256)
-           // MotionAnimation()
         }
-        
-        
+    }
+    
+    private func animatePulse() {
+        // Animate scale between 1.0 and 1.05 to simulate inhale-exhale
+        withAnimation(Animation.easeInOut(duration: 3).repeatForever(autoreverses: true)) {
+            scale = 1.05
+        }
     }
 }
 
-#Preview {
-    CustomCircleView()
-}
-
-struct CustomCircleViewNew: View {
-    @State private var gradientAnimation = false
-    
-    // Accept scale and opacity params for animation control
-    var scale: CGFloat
-    var opacity: Double
-    
-    var body: some View {
-        Circle()
-            .fill(
-                LinearGradient(
-                    colors: [.blue, .white, .indigo],
-                    startPoint: gradientAnimation ? .topLeading : .bottomLeading,
-                    endPoint: gradientAnimation ? .bottomTrailing : .topTrailing
-                )
-            )
-            .frame(width: 256, height: 256)
-            .scaleEffect(scale)
-            .opacity(opacity)
-            .onAppear {
-                withAnimation(.linear(duration: 3).repeatForever(autoreverses: true)) {
-                    gradientAnimation.toggle()
-                }
-            }
+struct CredShimmerLoadingView_Previews: PreviewProvider {
+    static var previews: some View {
+        CredShimmerLoadingView()
     }
 }

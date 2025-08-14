@@ -16,27 +16,28 @@ struct MainTabView: View {
 
     var body: some View {
         TabView {
-            // 🟢 Tab 1: Chat rooms
-            NavigationView {
+        
+            
                 ChatRoomListView()
                     .environmentObject(authManager)
                     .transition(.move(edge: .trailing))
-                    .navigationBarHidden(true)
-                    .toolbar(.hidden, for: .navigationBar)
-                    .ignoresSafeArea(.container, edges: .top)
+//                    .navigationBarHidden(true)
+//                    .toolbar(.hidden, for: .navigationBar)
+//                    .ignoresSafeArea(.container, edges: .top)
+                    .ignoresSafeArea()
 
-            }
+           
             .tabItem {
                 Label("Chat", systemImage: "message.fill")
             }
             
-            // 🎮 Tab 2: Games
+           
             GamesView()
                 .tabItem {
                     Label("Games", systemImage: "gamecontroller.fill")
                 }
             
-            // ⚙️ Tab 3: Settings
+            
             SettingsView()
                 .tabItem {
                     Label("Settings", systemImage: "gearshape.fill")
